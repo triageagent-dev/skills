@@ -119,7 +119,7 @@ Procedure for "give team X access to tenant Y":
 4. To remove one: `delete_role_binding` with the `id` (`DELETE /api/admin/roles/{id}`). Confirm the id from the listing first; it cannot be undone.
 5. Verify: a member of the team signs in and sees only that tenant in the switcher; a person outside any binding sees nothing under `none`.
 
-The admin role tools act with the caller's own credential, so over stdio they exist only with `ego mcp --admin-tools`; leave that off in a client that reads untrusted text. Tokens: a sender's ingest token is a member limited to `<sender>/*` on `/mcp`; `ego auth mint-token --delegate --tenants '<sender>/*'` is for one credential serving many tenants (every call passes `tenant`; it never acts as admin, cannot hold `*`, takes one request per POST). Revoke one token or everything issued to a subject with `POST /api/admin/revocations`.
+The admin role tools act with the caller's own credential, so over stdio they exist only with `ego mcp --admin-tools`; leave that off in a client that reads untrusted text. Tokens: a sender's ingest token is a member limited to `<sender>/*` on `/mcp`; `ego auth mint-token --delegate --tenants '<sender>/*'` is for one credential serving many tenants (every call passes `tenant`; it never acts as admin, cannot hold `*`, takes one request per POST). An API token for a service that reads ego's REST API (role viewer or member, named tenants, never admin) comes from `mint_api_token`; cut one off with `revoke_api_token` by its `tok-` id, and an ingest token with `revoke_sender_token` by its `st-` id. Everything issued to a subject goes with `POST /api/admin/revocations {"subject":"<name>"}`.
 
 ## 8. What ego never does
 
