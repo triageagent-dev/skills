@@ -48,11 +48,15 @@ Finding states: `open`, `corrected` (a correction names it), `resolved` (its cor
 | `list_role_bindings` | none | `GET /api/admin/roles` |
 | `set_role_binding` | `subject_type` (`user`, `team`), `subject` (login, or `org/team-slug`), `role` (`admin`, `member`, `viewer`), `agents?`, `tenants?`, `id?` | `POST /api/admin/roles` body `{id?, subjectType, subject, role, agents?, tenants?}` |
 | `delete_role_binding` | `id` | `DELETE /api/admin/roles/{id}` |
-| none | | `GET`, `POST /api/admin/senders`; `DELETE /api/admin/senders/{id}`; `GET`, `POST /api/admin/senders/{id}/tokens`; `DELETE /api/admin/senders/{id}/tokens/{tokenId}` |
-| none | | `POST /api/admin/revocations` body `{"tokenId":"tok-..."}` or `{"subject":"<name>"}` |
+| none | | `GET`, `POST /api/admin/senders`; `DELETE /api/admin/senders/{id}`; `GET /api/admin/senders/{id}/tokens` |
+| `mint_sender_token` | `sender`, `create_sender?`, `label?`, `tenant?`, `tenant_name?`, `mcp?` | `POST /api/admin/senders/{id}/tokens` |
+| `revoke_sender_token` | `sender`, `token_id` (`st-...`, never the token) | `DELETE /api/admin/senders/{id}/tokens/{tokenId}` |
+| `mint_api_token` | `name`, `tenants` (never `*`), `role?` (`viewer` default, or `member`; never `admin`), `ttl_days?` (1 to 365, default 90) | `POST /api/admin/api-tokens` |
+| `revoke_api_token` | `token_id` (`tok-...`, never the token) | `POST /api/admin/revocations` body `{"tokenId":"tok-..."}` |
+| none | | `POST /api/admin/revocations` body `{"subject":"<name>"}`: everything issued to a token label or GitHub login up to now |
 | none | | `POST /api/admin/tenant-names` body `{"key":"<sender>/<label>","name":"..."}` (empty name clears) |
 | none | | `POST /api/admin/purge-tenants` body `{"keys":[...], "dryRun":true}`; keys only, never patterns |
 
-Role management exists only when ego runs with a session secret. Without one the REST routes answer 503 ("role management requires --session-secret ...") and the MCP tools return the same error. Over stdio the three role tools are registered only with `ego mcp --admin-tools`.
+Role management exists only when ego runs with a session secret. Without one the REST routes answer 503 ("role management requires --session-secret ...") and the MCP tools return the same error. Over stdio the role and token tools are registered only with `ego mcp --admin-tools`. A token is shown once, in the answer of the mint: put it straight into a secret store, never into a chat or a log. What a mint made, its revoke removes, by the id the mint answered with.
 
 Tokens from the command line: `ego auth mint-token --name <label> --role admin|member|viewer --tenants <keys> --ttl-days 90 --secret "$EGO_SESSION_SECRET"`; `--delegate --tenants '<sender>/*'` mints a token that opens `/mcp` only, where every `tools/call` must pass `tenant`. The token's id is printed on stderr.
